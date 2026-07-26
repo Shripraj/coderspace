@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}{{ language }} / {{ topic }} — CoderSpace{% endblock %}
+
+{% block content %}
+<section class="workspace-head">
+    <div>
+        <div class="breadcrumb">
+            <a href="{{ url_for('index') }}">home</a> / <span>{{ language }}</span> / <span>{{ topic }}</span>
+        </div>
+        <h1>{{ language }} <span class="dim">::</span> {{ topic }}</h1>
+    </div>
+    <div class="streak-display">
+        <div class="streak-number {{ 'fire-on' if streak and streak['current_streak'] > 0 else 'fire-off' }}">
+            🔥 {{ streak['current_streak'] if streak else 0 }}
+        </div>
+        <div class="streak-caption">day streak</div>
+    </div>
+</section>
+
+{% if streak %}
+<div class="mini-stats">
+    <span>🏆 best: {{ streak['longest_streak'] }} days</span>
+    <span>📅 total sessions: {{ streak['total_days'] }}</span>
+    <span>🕒 last practiced: {{ streak['last_practice_date'] or 'never' }}</span>
+</div>
+{% endif %}
+
+<section class="panel editor-panel">
+    <div class="terminal-bar">
+        <span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span>
+        <span class="terminal-title">{{ topic|lower|replace(' ', '_') }}.py — workspace</span>
+    </div>
+    <form action="{{ url_for('submit_practice') }}" method="POST" id="practice-form">
+        <input type="hidden" name="language" value="{{ language }}">
+        <input type="hidden" name="topic" value="{{ topic }}">
+        <textarea name="content" id="editor" spellcheck="false"
+            placeholder="# Write your code, notes, or what you practiced today...&#10;# e.g. today I practiced list comprehensions and wrote 3 exercises"></textarea>
+        <div class="editor-footer">
+            <span class="char-count" id="char-count">0 chars</span>
+            <button type="submit" class="btn-primary">Submit Practice ✅</button>
+        </div>
+    </form>
+</section>
+
+<section class="panel">
+    <h2 class="panel-title no-line">$ badges — {{ topic }}</h2>
+    <div class="badge-row">
+        {% for milestone, name, emoji in milestones %}
+            {% set earned = badges|selectattr('milestone', 'equalto', milestone)|list %}
+            <div class="badge {{ 'badge-earned' if earned else 'badge-locked' }}"
+                 title="{{ name }} — {{ milestone }}-day streak">
+                <div class="badge-emoji">{{ emoji }}</div>
+                <div class="badge-name">{{ name }}</div>
+                <div class="badge-req">{{ milestone }}d</div>
+            </div>
+        {% endfor %}
+    </div>
+</section>
+
+<script>
+    const editor = document.getElementById('editor');
+    const charCount = document.getElementById('char-count');
+    editor.addEventListener('input', () => {
+        charCount.textContent = editor.value.length + ' chars';
+    });
+</script>
+{% endblock %}

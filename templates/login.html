@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Login — CoderSpace{% endblock %}
+
+{% block content %}
+<section class="auth-wrap">
+    <div class="auth-card">
+        <div class="terminal-bar">
+            <span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span>
+            <span class="terminal-title">~/coderspace/login.sh</span>
+        </div>
+        <div class="auth-body">
+            <h1><span class="prompt-arrow">&gt;</span> sign in</h1>
+            <p class="hero-sub">Log in to pick up your streaks where you left off.</p>
+
+            <form method="POST" action="{{ url_for('login') }}" class="setup-form">
+                <div class="form-row">
+                    <label for="username">Username</label>
+                    <input type="text" name="username" id="username" required autofocus autocomplete="username">
+                </div>
+                <div class="form-row">
+                    <label for="password">Password</label>
+                    <input type="password" name="password" id="password" required autocomplete="current-password">
+                </div>
+                <button type="submit" class="btn-primary">./login →</button>
+            </form>
+
+            <p class="auth-switch">New here? <a href="{{ url_for('register') }}">Create an account</a></p>
+        </div>
+    </div>
+</section>
+{% endblock %}

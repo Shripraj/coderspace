@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Admin Panel — CoderSpace{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <h1><span class="prompt-arrow">&gt;</span> Admin Control Panel</h1>
+    <p class="hero-sub">Every registered user and exactly what they're studying.</p>
+    <div class="hero-stats">
+        <div class="stat-chip">👤 {{ total_users }} user(s)</div>
+        <div class="stat-chip">📚 {{ total_topics_all }} topic streak(s) tracked</div>
+        <div class="stat-chip">🏅 {{ total_badges_all }} badge(s) earned platform-wide</div>
+    </div>
+</section>
+
+<section class="panel">
+    <h2 class="panel-title no-line">$ registered-users</h2>
+    {% if user_data %}
+    <div class="admin-user-list">
+        {% for d in user_data %}
+        <div class="admin-user-card">
+            <div class="admin-user-head">
+                <div class="admin-user-id">
+                    <span class="user-avatar large">{{ d.user['username'][0]|upper }}</span>
+                    <div>
+                        <div class="admin-username">{{ d.user['username'] }}</div>
+                        <div class="admin-joined">joined {{ d.user['created_at'][:10] }}</div>
+                    </div>
+                </div>
+                <div class="admin-user-stats">
+                    <span>🔥 best: {{ d.best_streak }}</span>
+                    <span>🏅 {{ d.badge_count }} badges</span>
+                    <span>📚 {{ d.streaks|length }} topics</span>
+                </div>
+            </div>
+
+            {% if d.active_topics %}
+            <div class="admin-topic-tags">
+                {% for s in d.streaks %}
+                <span class="topic-pill {{ 'topic-pill-active' if s['current_streak'] > 0 else '' }}">
+                    {{ s['language'] }} / {{ s['topic'] }} — 🔥{{ s['current_streak'] }}
+                </span>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p class="empty-state small">No practice sessions logged yet.</p>
+            {% endif %}
+
+            <div class="admin-user-actions">
+                <a class="link-btn" href="{{ url_for('admin_user_detail', user_id=d.user['id']) }}">view full detail →</a>
+                <form action="{{ url_for('admin_delete_user', user_id=d.user['id']) }}" method="POST"
+                      onsubmit="return confirm('Remove {{ d.user['username'] }} and all their data? This cannot be undone.');">
+                    <button type="submit" class="btn-danger">remove user</button>
+                </form>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <p class="empty-state">No users have registered yet.</p>
+    {% endif %}
+</section>
+{% endblock %}

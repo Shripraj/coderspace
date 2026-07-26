@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}{{ target['username'] }} — Admin — CoderSpace{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div class="breadcrumb"><a href="{{ url_for('admin_panel') }}">admin panel</a> / <span>{{ target['username'] }}</span></div>
+    <h1><span class="prompt-arrow">&gt;</span> {{ target['username'] }}</h1>
+    <p class="hero-sub">Registered {{ target['created_at'][:10] }}</p>
+</section>
+
+<section class="panel">
+    <h2 class="panel-title no-line">$ streaks</h2>
+    {% if streaks %}
+    <table class="data-table">
+        <thead>
+            <tr><th>Language</th><th>Topic</th><th>Current 🔥</th><th>Best 🏆</th><th>Total days</th><th>Last practiced</th></tr>
+        </thead>
+        <tbody>
+            {% for s in streaks %}
+            <tr>
+                <td><span class="lang-tag">{{ s['language'] }}</span></td>
+                <td>{{ s['topic'] }}</td>
+                <td class="{{ 'fire-on' if s['current_streak'] > 0 else 'fire-off' }}">{{ s['current_streak'] }}</td>
+                <td>{{ s['longest_streak'] }}</td>
+                <td>{{ s['total_days'] }}</td>
+                <td>{{ s['last_practice_date'] or '—' }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="empty-state">No topics tracked for this user yet.</p>
+    {% endif %}
+</section>
+
+<section class="panel">
+    <h2 class="panel-title no-line">$ badges-earned</h2>
+    {% if badges %}
+    <div class="badge-row">
+        {% for b in badges %}
+        <div class="badge badge-earned" title="{{ b['language'] }} / {{ b['topic'] }}">
+            <div class="badge-emoji">🏅</div>
+            <div class="badge-name">{{ b['badge_name'] }}</div>
+            <div class="badge-req">{{ b['language'] }} / {{ b['topic'] }}</div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <p class="empty-state">No badges earned yet.</p>
+    {% endif %}
+</section>
+
+<section class="panel">
+    <h2 class="panel-title no-line">$ recent-log</h2>
+    {% if logs %}
+    <ul class="log-list">
+        {% for l in logs %}
+        <li>
+            <span class="log-time">{{ l['logged_at'][:16]|replace('T', ' ') }}</span>
+            <span class="lang-tag small">{{ l['language'] }}</span>
+            <span class="log-topic">{{ l['topic'] }}</span>
+        </li>
+        {% endfor %}
+    </ul>
+    {% else %}
+    <p class="empty-state">No activity logged yet.</p>
+    {% endif %}
+</section>
+{% endblock %}

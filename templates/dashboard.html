@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — CoderSpace{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div class="hero-text">
+        <p class="eyebrow">// your overview</p>
+        <h1>Dashboard</h1>
+        <p class="hero-sub">All your streaks, badges, and recent activity in one place.</p>
+    </div>
+</section>
+
+<section class="panel heatmap-panel">
+    <div class="heatmap-head">
+        <h2 class="panel-title no-line">Activity</h2>
+        <span class="heatmap-caption">{{ active_days }} practice day(s) in the last 13 weeks</span>
+    </div>
+    <div class="heatmap-scroll">
+        <div class="heatmap-grid">
+            {% for week in heatmap %}
+            <div class="heatmap-col">
+                {% for day in week %}
+                    {% if day.is_future %}
+                    <div class="heatmap-cell heatmap-empty"></div>
+                    {% else %}
+                    <div class="heatmap-cell heat-{{ day.level }}" title="{{ day.date }} — {{ day.count }} session(s)"></div>
+                    {% endif %}
+                {% endfor %}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    <div class="heatmap-legend">
+        <span>less</span>
+        <span class="heatmap-cell heat-0"></span>
+        <span class="heatmap-cell heat-1"></span>
+        <span class="heatmap-cell heat-2"></span>
+        <span class="heatmap-cell heat-3"></span>
+        <span class="heatmap-cell heat-4"></span>
+        <span>more</span>
+    </div>
+</section>
+
+<section class="panel">
+    <h2 class="panel-title no-line">$ streaks-by-topic</h2>
+    {% if streaks %}
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Language</th>
+                <th>Topic</th>
+                <th>Current 🔥</th>
+                <th>Best 🏆</th>
+                <th>Total days</th>
+                <th>Last practiced</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for s in streaks %}
+            <tr>
+                <td><span class="lang-tag">{{ s['language'] }}</span></td>
+                <td>{{ s['topic'] }}</td>
+                <td class="{{ 'fire-on' if s['current_streak'] > 0 else 'fire-off' }}">{{ s['current_streak'] }}</td>
+                <td>{{ s['longest_streak'] }}</td>
+                <td>{{ s['total_days'] }}</td>
+                <td>{{ s['last_practice_date'] or '—' }}</td>
+                <td><a class="link-btn" href="{{ url_for('practice', language=s['language'], topic=s['topic']) }}">open →</a></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="empty-state">Nothing tracked yet. Go start a practice session!</p>
+    {% endif %}
+</section>
+
+<section class="panel">
+    <h2 class="panel-title no-line">$ badges-earned</h2>
+    {% if badges %}
+    <div class="badge-row">
+        {% for b in badges %}
+        <div class="badge badge-earned" title="{{ b['language'] }} / {{ b['topic'] }}">
+            <div class="badge-emoji">🏅</div>
+            <div class="badge-name">{{ b['badge_name'] }}</div>
+            <div class="badge-req">{{ b['language'] }} / {{ b['topic'] }}</div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <p class="empty-state">No badges yet — hit a 7-day streak on any topic to unlock your first one.</p>
+    {% endif %}
+</section>
+
+<section class="panel">
+    <h2 class="panel-title no-line">$ recent-activity</h2>
+    {% if logs %}
+    <ul class="log-list">
+        {% for l in logs %}
+        <li>
+            <span class="log-time">{{ l['logged_at'][:16]|replace('T', ' ') }}</span>
+            <span class="lang-tag small">{{ l['language'] }}</span>
+            <span class="log-topic">{{ l['topic'] }}</span>
+        </li>
+        {% endfor %}
+    </ul>
+    {% else %}
+    <p class="empty-state">No activity logged yet.</p>
+    {% endif %}
+</section>
+{% endblock %}

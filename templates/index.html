@@ -1,0 +1,174 @@
+{% extends "base.html" %}
+{% block title %}CoderSpace — Practice{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div class="hero-text">
+        <p class="eyebrow">// welcome back</p>
+        <h1>Ready to practice, <span class="accent-text">{{ current_user['username'] }}</span>?</h1>
+        <p class="hero-sub">Today is {{ today }}. Pick a language and topic below — every topic keeps its own independent streak.</p>
+        <div class="hero-stats">
+            <div class="stat-block">
+                <span class="stat-num">{{ streaks|length }}</span>
+                <span class="stat-label">active streaks</span>
+            </div>
+            <div class="stat-divider"></div>
+            <div class="stat-block">
+                <span class="stat-num">{{ best_current }}</span>
+                <span class="stat-label">longest active 🔥</span>
+            </div>
+            <div class="stat-divider"></div>
+            <div class="stat-block">
+                <span class="stat-num">{{ total_badges }}</span>
+                <span class="stat-label">badges earned</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="hero-mascot" aria-hidden="true">
+        <div class="mascot-float">
+            <svg viewBox="0 0 220 220" class="mascot-svg">
+                <ellipse cx="110" cy="200" rx="70" ry="10" class="mascot-shadow"/>
+                <rect x="40" y="120" width="140" height="70" rx="14" class="mascot-desk"/>
+                <rect x="55" y="128" width="110" height="8" rx="4" class="mascot-desk-line"/>
+                <g class="mascot-bob">
+                    <rect x="60" y="40" width="100" height="80" rx="18" class="mascot-head"/>
+                    <rect x="72" y="20" width="12" height="26" rx="6" class="mascot-antenna"/>
+                    <circle cx="78" cy="16" r="7" class="mascot-antenna-tip"/>
+                    <g class="mascot-eyes">
+                        <rect x="82" y="68" width="14" height="18" rx="6" class="mascot-eye"/>
+                        <rect x="124" y="68" width="14" height="18" rx="6" class="mascot-eye"/>
+                    </g>
+                    <rect x="90" y="98" width="40" height="6" rx="3" class="mascot-mouth"/>
+                    <rect x="46" y="86" width="18" height="10" rx="5" class="mascot-ear"/>
+                    <rect x="156" y="86" width="18" height="10" rx="5" class="mascot-ear"/>
+                </g>
+                <g class="mascot-arm-left">
+                    <rect x="55" y="118" width="30" height="10" rx="5" class="mascot-arm"/>
+                </g>
+                <g class="mascot-arm-right">
+                    <rect x="135" y="118" width="30" height="10" rx="5" class="mascot-arm"/>
+                </g>
+                <rect x="88" y="140" width="44" height="30" rx="4" class="mascot-laptop"/>
+                <rect x="92" y="144" width="36" height="20" rx="2" class="mascot-laptop-screen"/>
+                <text x="96" y="158" class="mascot-code-text">&lt;/&gt;</text>
+            </svg>
+            <div class="mascot-bubble">
+                {% if best_current > 0 %}
+                    keep it up! 🔥
+                {% else %}
+                    let's code! 👋
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="panel heatmap-panel">
+    <div class="heatmap-head">
+        <h2 class="panel-title no-line">Activity</h2>
+        <span class="heatmap-caption">{{ active_days }} practice day(s) in the last 13 weeks</span>
+    </div>
+    <div class="heatmap-scroll">
+        <div class="heatmap-grid">
+            {% for week in heatmap %}
+            <div class="heatmap-col">
+                {% for day in week %}
+                    {% if day.is_future %}
+                    <div class="heatmap-cell heatmap-empty"></div>
+                    {% else %}
+                    <div class="heatmap-cell heat-{{ day.level }}" title="{{ day.date }} — {{ day.count }} session(s)"></div>
+                    {% endif %}
+                {% endfor %}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    <div class="heatmap-legend">
+        <span>less</span>
+        <span class="heatmap-cell heat-0"></span>
+        <span class="heatmap-cell heat-1"></span>
+        <span class="heatmap-cell heat-2"></span>
+        <span class="heatmap-cell heat-3"></span>
+        <span class="heatmap-cell heat-4"></span>
+        <span>more</span>
+    </div>
+</section>
+
+<section class="panel">
+    <div class="panel-head-row">
+        <h2 class="panel-title no-line">$ start-session</h2>
+    </div>
+    <form action="{{ url_for('start_practice') }}" method="POST" class="setup-form" id="setup-form">
+        <div class="form-row">
+            <label for="language">Programming language / tool</label>
+            <select name="language" id="language" required>
+                <option value="" disabled selected>-- select language --</option>
+                {% for lang in language_topics.keys() %}
+                    <option value="{{ lang }}">{{ lang }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="form-row">
+            <label for="topic">Topic</label>
+            <select name="topic" id="topic">
+                <option value="" disabled selected>-- select language first --</option>
+            </select>
+        </div>
+
+        <div class="form-row">
+            <label for="custom_topic">Or type a custom topic (optional)</label>
+            <input type="text" name="custom_topic" id="custom_topic" placeholder="e.g. Recursion Deep Dive">
+        </div>
+
+        <button type="submit" class="btn-primary">Enter practice workspace <span class="arrow">→</span></button>
+    </form>
+</section>
+
+<section class="panel">
+    <h2 class="panel-title no-line">$ your-streaks</h2>
+    {% if streaks %}
+    <div class="streak-grid">
+        {% for s in streaks %}
+        <a class="streak-card" href="{{ url_for('practice', language=s['language'], topic=s['topic']) }}">
+            <div class="streak-card-head">
+                <span class="lang-tag">{{ s['language'] }}</span>
+                <span class="fire {{ 'fire-on' if s['current_streak'] > 0 else 'fire-off' }}">
+                    🔥 {{ s['current_streak'] }}
+                </span>
+            </div>
+            <div class="streak-topic">{{ s['topic'] }}</div>
+            <div class="streak-meta">
+                <span>best {{ s['longest_streak'] }}d</span>
+                <span>·</span>
+                <span>{{ s['total_days'] }}d total</span>
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-block">
+        <p class="empty-state">No streaks yet.</p>
+        <p class="empty-state">Start your first session above to light the fire 🔥</p>
+    </div>
+    {% endif %}
+</section>
+
+<script>
+    const topicsByLanguage = {{ language_topics|tojson }};
+    const languageSelect = document.getElementById('language');
+    const topicSelect = document.getElementById('topic');
+
+    languageSelect.addEventListener('change', () => {
+        const topics = topicsByLanguage[languageSelect.value] || [];
+        topicSelect.innerHTML = '<option value="" disabled selected>-- select topic --</option>';
+        topics.forEach(t => {
+            const opt = document.createElement('option');
+            opt.value = t;
+            opt.textContent = t;
+            topicSelect.appendChild(opt);
+        });
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Register — CoderSpace{% endblock %}
+
+{% block content %}
+<section class="auth-wrap">
+    <div class="auth-card">
+        <div class="terminal-bar">
+            <span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span>
+            <span class="terminal-title">~/coderspace/register.sh</span>
+        </div>
+        <div class="auth-body">
+            <h1><span class="prompt-arrow">&gt;</span> create account</h1>
+            <p class="hero-sub">Register once — every streak you build is saved to your account.</p>
+
+            <form method="POST" action="{{ url_for('register') }}" class="setup-form">
+                <div class="form-row">
+                    <label for="username">Choose a username</label>
+                    <input type="text" name="username" id="username" required autofocus autocomplete="username">
+                </div>
+                <div class="form-row">
+                    <label for="password">Choose a password</label>
+                    <input type="password" name="password" id="password" required minlength="4" autocomplete="new-password">
+                </div>
+                <div class="form-row">
+                    <label for="confirm_password">Confirm password</label>
+                    <input type="password" name="confirm_password" id="confirm_password" required minlength="4" autocomplete="new-password">
+                </div>
+                <button type="submit" class="btn-primary">./register →</button>
+            </form>
+
+            <p class="auth-switch">Already have an account? <a href="{{ url_for('login') }}">Log in</a></p>
+        </div>
+    </div>
+</section>
+{% endblock %}
